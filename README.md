@@ -1,6 +1,11 @@
 # Quiz Leaderboard Aggregator
 
+[![Java](https://img.shields.io/badge/Java-17+-blue.svg)](https://openjdk.java.net/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A zero-dependency Java 17 application that polls a quiz API, deduplicates events, aggregates scores, and submits a sorted leaderboard — exactly once.
+
+**Repository:** [https://github.com/ADITYA-7565/quiz-leaderboard](https://github.com/ADITYA-7565/quiz-leaderboard)
 
 ---
 
@@ -42,24 +47,45 @@ The same quiz event can appear in multiple polls (the API deliberately replays p
 
 ```
 quiz-leaderboard/
-├── src/
-│   ├── Main.java                   ← entry point, polling loop
-│   ├── api/
-│   │   ├── QuizApiClient.java      ← HTTP GET/POST with retry/backoff
-│   │   └── JsonParser.java         ← lightweight JSON parser (no external deps)
-│   ├── model/
-│   │   ├── Event.java
-│   │   ├── ApiResponse.java
-│   │   └── LeaderboardEntry.java
-│   └── service/
-│       └── LeaderboardService.java ← dedup + aggregation logic
-├── quiz-leaderboard.jar            ← pre-built runnable JAR
-└── pom.xml                         ← Maven build (Java 17+)
+├── Main.java                   ← entry point, polling loop
+├── QuizApiClient.java          ← HTTP GET/POST with retry/backoff
+├── JsonParser.java             ← lightweight JSON parser (no external deps)
+├── LeaderboardService.java     ← dedup + aggregation logic
+├── ApiResponse.java            ← API response model
+├── Event.java                  ← quiz event model
+├── LeaderboardEntry.java       ← leaderboard entry model
+├── quiz-leaderboard.jar        ← pre-built runnable JAR
+├── README.md                   ← this file
+└── .gitignore                  ← git ignore rules
 ```
+## Features
 
----
+- **Zero Dependencies**: Pure Java 17 with no external libraries
+- **Robust Error Handling**: Retry logic with exponential backoff for transient failures
+- **Event Deduplication**: Prevents double-counting of quiz events across polls
+- **Accurate Scoring**: Maintains correct leaderboard totals
+- **Stable Sorting**: Consistent ordering with alphabetical tie-breaking
+- **Single Submission**: Ensures leaderboard is posted exactly once
 
-## How to run
+## Requirements
+
+- Java 17 or later
+- No other dependencies required
+
+## Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/ADITYA-7565/quiz-leaderboard.git
+   cd quiz-leaderboard
+   ```
+
+2. Run with your registration number:
+   ```bash
+   java -jar quiz-leaderboard.jar YOUR_REG_NO
+   ```
+
+## Usage
 
 ### Option A — Pre-built JAR (fastest)
 
@@ -72,23 +98,18 @@ Replace `REG12345` with your actual `regNo`. If you omit the argument, the defau
 ### Option B — Compile and run from source
 
 ```bash
-mkdir -p out
-javac -d out src/model/*.java src/api/*.java src/service/*.java src/Main.java
-java -cp out Main REG12345
+javac *.java
+java Main REG12345
 ```
 
-### Option C — Maven
+### Option C — Maven (if pom.xml exists)
 
 ```bash
 mvn package -DskipTests
 java -jar target/quiz-leaderboard-1.0.jar REG12345
 ```
 
-> **Requirements:** Java 17 or later. No other dependencies.
-
----
-
-## Sample output
+## Sample Output
 
 ```
 === Quiz Leaderboard Aggregator ===
@@ -130,9 +151,7 @@ delay : 5s between calls
 === Done ===
 ```
 
----
-
-## Sanity checklist
+## Sanity Checklist
 
 - [x] Exactly 10 polls (`poll=0..9`)
 - [x] 5-second delay between polls
@@ -142,3 +161,15 @@ delay : 5s between calls
 - [x] POST called exactly once at the end
 - [x] Transient failures retried with backoff; a fully-failed poll is skipped, not fatal
 - [x] Runs end-to-end with a single `java -jar` command
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
